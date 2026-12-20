@@ -1,0 +1,62 @@
+schema_version: 1
+
+context:
+  version: "3.5.3"
+
+package:
+  name: htop
+  version: ${{ version }}
+
+source:
+  url: https://github.com/htop-dev/htop/archive/${{ version }}/htop-${{ version }}.tar.gz
+  sha256: edf25ee020a5263ffbef9eef5a8c14392bf74e78b3d5c8bc64d9343dd9a82605
+
+build:
+  number: 1
+  skip: win
+  dynamic_linking:
+    overlinking_behavior: error
+
+requirements:
+  build:
+    - automake
+    - libtool
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - make
+    - pkgconf
+  host:
+    - ncurses
+    - if: linux
+      then: libnl
+
+tests:
+  - script:
+      - htop --version | grep -F "htop ${{ version }}"
+      - htop --help
+      # Draw a single frame to prove ncurses and the platform process-table
+      # backend work at runtime.
+      - TERM=xterm htop -n 1 > htop.out
+      - grep -q PID htop.out
+  - package_contents:
+      strict: true
+      bin:
+        - htop
+      files:
+        - bin/htop
+        - share/applications/htop.desktop
+        - share/icons/**
+        - share/man/man1/htop.1
+        - share/pixmaps/htop.png
+
+about:
+  license: GPL-2.0-only
+  license_file: COPYING
+  summary: htop is an interactive text-mode process viewer for Unix systems. It aims to be a better 'top'
+  homepage: https://htop.dev/
+  repository: https://github.com/htop-dev/htop/
+
+extra:
+  recipe-maintainers:
+    - chrisburr
+    - keuv-grvl
