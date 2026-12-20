@@ -1,13 +1,16 @@
-build_platform: {osx_arm64: osx_64}
+build_platform:
+  linux_aarch64: linux_aarch64
+  osx_arm64: osx_arm64
+conda_build_tool: rattler-build
 conda_forge_output_validation: true
-provider: {linux_aarch64: default, linux_ppc64le: default}
-os_version:
-  linux_64: cos7
+conda_install_tool: pixi
+provider:
+  linux_aarch64: github_actions
+  linux_ppc64le: default
+  osx_arm64: default
 github:
   branch_name: main
   tooling_branch_name: main
 bot:
   automerge: true
-conda_build:
-  pkg_format: '2'
 test: native_and_emulated
